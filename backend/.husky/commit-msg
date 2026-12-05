@@ -1,0 +1,1 @@
+msg="$(realpath "$1")" && cd backend && npx --no -- commitlint --edit "$msg"

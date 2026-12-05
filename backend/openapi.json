@@ -1,0 +1,450 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Credit Samadhaan EMI API",
+    "version": "1.0.0",
+    "description": "Reducing-balance loan EMI calculation. `/api` routes are rate limited and, in production, serve only allowed origins."
+  },
+  "tags": [
+    {
+      "name": "EMI",
+      "description": "Loan calculations"
+    },
+    {
+      "name": "System",
+      "description": "Operations"
+    }
+  ],
+  "paths": {
+    "/api/v1/emi": {
+      "post": {
+        "tags": ["EMI"],
+        "operationId": "calculateEmi",
+        "summary": "Monthly EMI and total interest",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmiRequest"
+              },
+              "examples": {
+                "home": {
+                  "summary": "Home loan",
+                  "value": {
+                    "amount": 5000000,
+                    "rate": 8.5,
+                    "tenure": 20,
+                    "tenureUnit": "years"
+                  }
+                },
+                "personal": {
+                  "summary": "Personal loan, numeric strings",
+                  "value": {
+                    "amount": "3,00,000",
+                    "rate": "13",
+                    "tenure": "36",
+                    "tenureUnit": "months"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmiSummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON (`INVALID_BODY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin not allowed (`ORIGIN_NOT_ALLOWED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body larger than 1 KB (`INVALID_BODY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content type is not JSON (`UNSUPPORTED_MEDIA_TYPE`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed, with a message per field (`VALIDATION_FAILED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (`INTERNAL_ERROR`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/emi/schedule": {
+      "post": {
+        "tags": ["EMI"],
+        "operationId": "buildSchedule",
+        "summary": "EMI with a month-by-month repayment schedule",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmiRequest"
+              },
+              "examples": {
+                "home": {
+                  "summary": "Home loan",
+                  "value": {
+                    "amount": 5000000,
+                    "rate": 8.5,
+                    "tenure": 20,
+                    "tenureUnit": "years"
+                  }
+                },
+                "personal": {
+                  "summary": "Personal loan, numeric strings",
+                  "value": {
+                    "amount": "3,00,000",
+                    "rate": "13",
+                    "tenure": "36",
+                    "tenureUnit": "months"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Calculated",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmiSchedule"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON (`INVALID_BODY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin not allowed (`ORIGIN_NOT_ALLOWED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Body larger than 1 KB (`INVALID_BODY`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Content type is not JSON (`UNSUPPORTED_MEDIA_TYPE`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation failed, with a message per field (`VALIDATION_FAILED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limit exceeded (`RATE_LIMITED`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected error (`INTERNAL_ERROR`)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": ["System"],
+        "operationId": "getHealth",
+        "summary": "Liveness check",
+        "responses": {
+          "200": {
+            "description": "Healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EmiRequest": {
+        "type": "object",
+        "required": ["amount", "rate", "tenure", "tenureUnit"],
+        "properties": {
+          "amount": {
+            "description": "Loan amount in rupees",
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 1000,
+                "maximum": 100000000
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "example": 500000
+          },
+          "rate": {
+            "description": "Annual interest rate, percent",
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 50
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "example": 10.5
+          },
+          "tenure": {
+            "description": "Must equal 1 to 360 whole months",
+            "oneOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "example": 5
+          },
+          "tenureUnit": {
+            "type": "string",
+            "enum": ["years", "months"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "EmiSummary": {
+        "type": "object",
+        "required": ["months", "emi", "totalInterest", "totalPayment"],
+        "properties": {
+          "months": {
+            "type": "integer",
+            "example": 60
+          },
+          "emi": {
+            "type": "number",
+            "description": "Rupees",
+            "example": 10746.95
+          },
+          "totalInterest": {
+            "type": "number",
+            "description": "Rupees",
+            "example": 144817.01
+          },
+          "totalPayment": {
+            "type": "number",
+            "description": "Rupees",
+            "example": 644817.01
+          }
+        }
+      },
+      "Instalment": {
+        "type": "object",
+        "required": ["month", "payment", "principal", "interest", "balance"],
+        "properties": {
+          "month": {
+            "type": "integer",
+            "example": 1
+          },
+          "payment": {
+            "type": "number",
+            "description": "Rupees",
+            "example": 10746.95
+          },
+          "principal": {
+            "type": "number",
+            "description": "Rupees",
+            "example": 6371.95
+          },
+          "interest": {
+            "type": "number",
+            "description": "Rupees",
+            "example": 4375
+          },
+          "balance": {
+            "type": "number",
+            "description": "Rupees",
+            "example": 493628.05
+          }
+        }
+      },
+      "EmiSchedule": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/EmiSummary"
+          },
+          {
+            "type": "object",
+            "required": ["schedule"],
+            "properties": {
+              "schedule": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/Instalment"
+                }
+              }
+            }
+          }
+        ]
+      },
+      "Health": {
+        "type": "object",
+        "required": ["status", "uptime"],
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "uptime": {
+            "type": "number",
+            "description": "Seconds",
+            "example": 42.5
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": ["code", "message", "requestId"],
+            "properties": {
+              "code": {
+                "type": "string",
+                "example": "VALIDATION_FAILED"
+              },
+              "message": {
+                "type": "string",
+                "example": "Validation failed"
+              },
+              "details": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "requestId": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

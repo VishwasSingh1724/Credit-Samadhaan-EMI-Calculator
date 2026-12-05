@@ -1,0 +1,20 @@
+# Paths are relative to the repository root.
+services:
+  - type: web
+    name: credit-samadhaan-emi-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    envVars:
+      - key: LOG_LEVEL
+        value: info
+      - key: TRUST_PROXY
+        value: 1
+      - key: RATE_LIMIT_MAX
+        value: 30
+      - key: CORS_ORIGINS
+        sync: false
+      - key: DOCS_PASSWORD
+        sync: false
